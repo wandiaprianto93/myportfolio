@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buat CV ATS-Friendly Gratis, Unduh PDF | Borneo Tech Studio</title>
+<meta name="description" content="Buat CV ATS-friendly gratis: isi data, lihat pratinjau langsung, dan unduh PDF dengan teks yang bisa dibaca sistem rekrutmen. Tanpa daftar, tanpa watermark, data tidak dikirim ke server.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    :root { --bg: #ffffff; --panel: #eef3fb; --ink: #0a0a0a; --ink-soft: #475569; --line: #dbe3ef; --sun: #2563eb; --sun-soft: #dbe7ff; --river: #1d4ed8; --deep: #0a0a0a; --on-deep: #f5f5f5; --on-deep-soft: #a3a3a3; --radius: 14px; --wrap: 1120px; --err: #b91c1c; --warn: #b45309; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body { background: var(--bg); color: var(--ink); font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Bricolage Grotesque', 'Instrument Sans', sans-serif; line-height: 1.1; letter-spacing: -0.02em; }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    :focus-visible { outline: 3px solid var(--river); outline-offset: 3px; border-radius: 6px; }
+    .wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
+    .narrow { max-width: 820px; }
+
+    /* ---------- Judul halaman ---------- */
+    .page-head { padding: 56px 0 24px; }
+    .page-head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; margin-bottom: 14px; }
+    .page-head .lead { font-size: 18px; color: var(--ink-soft); max-width: 560px; margin-bottom: 22px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chips span { padding: 7px 16px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 600; font-size: 14px; background: #fff; }
+
+    /* ---------- Alat ---------- */
+    .tools { padding-bottom: 72px; }
+    .tabs { display: flex; gap: 10px; overflow-x: auto; padding: 6px 4px 18px 0; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto; border: 2px solid var(--ink); background: #fff; color: var(--ink); padding: 10px 18px; border-radius: 999px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+    .tab:hover { background: var(--panel); }
+    .tab[aria-selected=true] { background: var(--ink); color: #fff; }
+
+    .panel { display: none; background: #fff; border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 8px 8px 0 var(--ink); padding: 26px; margin-right: 8px; }
+    .panel.on { display: block; }
+    .panel h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+    .panel .desc { margin-bottom: 18px; color: var(--ink-soft); font-size: 16px; }
+
+    .drop { border: 2px dashed #b9c6dc; border-radius: var(--radius); padding: 32px 16px; text-align: center; cursor: pointer; color: var(--ink-soft); transition: .15s; }
+    .drop:hover, .drop.over { border-color: var(--sun); background: var(--sun-soft); color: var(--ink); }
+    .drop b { color: var(--ink); }
+    .drop input { display: none; }
+
+    .list { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--panel); }
+    .item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; }
+    .item .sz { color: var(--ink-soft); font-size: 13px; flex: none; }
+    .ib { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 15px; flex: none; }
+    .ib:hover { border-color: var(--ink); }
+
+    .row { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+    .row label { font-weight: 600; font-size: 15px; }
+    .row .hint { color: var(--ink-soft); font-size: 13px; font-weight: 400; }
+    input[type=text], select { width: 100%; padding: 11px 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+    input[type=text]:focus, select:focus { border-color: var(--sun); outline: none; }
+    .radios { display: flex; flex-wrap: wrap; gap: 8px; }
+    .radios label { font-weight: 500; border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; display: flex; gap: 8px; align-items: center; transition: border-color .15s ease; }
+    .radios label:hover { border-color: var(--ink); }
+    .radios label:has(input:checked) { border-color: var(--ink); background: var(--panel); }
+    .radios input { accent-color: var(--sun); }
+    .radios input:checked + span { font-weight: 700; }
+
+    .go { margin-top: 20px; width: 100%; border: 0; border-radius: 999px; background: var(--sun); color: #fff; padding: 15px; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; transition: transform .15s ease, background .15s ease; }
+    .go:disabled { opacity: .45; cursor: not-allowed; }
+    .go:not(:disabled):hover { background: var(--river); transform: translateY(-2px); }
+
+    .status { margin-top: 14px; font-size: 15px; min-height: 1.2em; color: var(--ink-soft); }
+    .status.err { color: var(--err); font-weight: 500; }
+    .status.warn { color: var(--warn); font-weight: 500; }
+    .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 10px; display: none; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--sun); transition: width .2s; }
+
+    .result { display: none; margin-top: 16px; border: 2px solid var(--sun); background: var(--sun-soft); border-radius: var(--radius); padding: 16px 18px; }
+    .result.on { display: block; }
+    .result .t { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 1.2rem; margin-bottom: 2px; }
+    .result .m { color: var(--ink-soft); font-size: 15px; margin-bottom: 12px; }
+    .dlb { display: inline-block; border: 0; border-radius: 999px; background: var(--ink); color: #fff; padding: 11px 24px; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s ease; }
+    .dlb:hover { background: var(--river); }
+
+    /* Dukungan / sawer */
+    .sup { margin-top: 44px; background: var(--deep); color: var(--on-deep); border-radius: var(--radius); padding: 28px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; transition: box-shadow .2s ease; }
+    .sup.hl { box-shadow: 0 0 0 4px var(--sun); }
+    .sup img { width: 160px; height: 160px; object-fit: contain; border-radius: 12px; background: #fff; padding: 6px; }
+    .sup .ph { width: 160px; height: 160px; border: 2px dashed #525252; border-radius: 12px; display: none; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: var(--on-deep-soft); padding: 10px; }
+    .sup .tx { flex: 1; min-width: 220px; }
+    .sup h3 { font-size: 1.5rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .sup p { color: var(--on-deep-soft); font-size: 16px; }
+    .priv { margin-top: 22px; color: var(--ink-soft); font-size: 15px; }
+    .priv b { color: var(--ink); }
+
+    footer { background: #000000; color: var(--on-deep-soft); padding: 28px 0; font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+    /* CV maker */
+    main.wide { width: min(1240px, 100% - 40px); }
+    .cvgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .cvgrid .panel { margin-right: 0; box-shadow: 6px 6px 0 var(--ink); }
+    .pvcol { position: sticky; top: 84px; }
+    .pvbox { background: #cbd5e1; border: 2px solid var(--ink); border-radius: var(--radius); padding: 14px; overflow: hidden; }
+    .pvhold { position: relative; width: 100%; }
+    .sheet { width: 210mm; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.25); transform-origin: top left; position: absolute; left: 0; top: 0; }
+    .vtabs { display: none; gap: 8px; margin-bottom: 14px; }
+    .vtabs button { flex: 1; border: 2px solid var(--ink); background: #fff; border-radius: 999px; padding: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+    .vtabs button.on { background: var(--ink); color: #fff; }
+    .fs { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .fs:first-of-type { margin-top: 8px; border-top: 0; padding-top: 0; }
+    .fs h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
+    .fs .sh { color: var(--ink-soft); font-size: 13.5px; margin-bottom: 8px; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .g2 .full { grid-column: 1 / -1; }
+    .fld { display: flex; flex-direction: column; gap: 4px; }
+    .fld > span { font-weight: 600; font-size: 13.5px; }
+    .fld input, .fld textarea, .fld select { font: inherit; font-size: 15px; padding: 9px 11px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); width: 100%; }
+    .fld input:focus, .fld textarea:focus, .fld select:focus { outline: none; border-color: var(--sun); }
+    .fld textarea { resize: vertical; }
+    .entry { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .entry .eh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; font-size: 14px; }
+    .entry .eb button { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; font-size: 14px; }
+    .entry .eb button:hover { border-color: var(--ink); }
+    .addb { margin-top: 10px; border: 2px dashed var(--sun); color: var(--sun); background: #fff; border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+    .addb:hover { background: var(--sun-soft); }
+    .qchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .qchips button { border: 2px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .qchips button:hover { border-color: var(--ink); background: var(--panel); }
+    .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btnrow .go { margin-top: 0; width: auto; flex: 1 1 220px; }
+    .dlb.alt { background: #fff; color: var(--ink); border: 2px solid var(--ink); padding: 9px 22px; }
+    .dlb.alt:hover { background: var(--panel); }
+    .tips { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; }
+    .tips li { padding: 3px 0 3px 24px; position: relative; }
+    .tips li::before { content: '✓'; position: absolute; left: 0; color: #16a34a; font-weight: 700; }
+    .tips li.w::before { content: '!'; color: #d97706; }
+    .col5 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .col5 input[type=color] { width: 44px; height: 36px; padding: 2px; border-radius: 8px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    /* isi CV (dipakai di pratinjau dan cetak) */
+    table.pg { width: 100%; border-collapse: collapse; }
+    table.pg thead td, table.pg tfoot td { height: 12mm; padding: 0; }
+    table.pg tbody td { padding: 0 15mm; vertical-align: top; }
+    .cv { font-size: 10.5pt; line-height: 1.42; color: #111; }
+    .cv h1 { font-size: 22pt; line-height: 1.15; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+    .cv .tt { font-size: 12pt; margin-top: 2px; }
+    .cv .ct { font-size: 9.5pt; margin-top: 5px; color: #222; word-break: break-word; }
+    .cv .hd { display: flex; gap: 14px; align-items: center; margin-bottom: 4px; }
+    .cv .hd .hx { flex: 1; min-width: 0; }
+    .cv .ph { width: 26mm; height: 32mm; object-fit: cover; flex: none; }
+    .cv h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 6px; font-weight: 700; break-after: avoid; }
+    .cv p { margin: 0; }
+    .cv ul { margin: 3px 0 0; padding-left: 18px; }
+    .cv li { margin: 1px 0; break-inside: avoid; }
+    .cv .it { margin-top: 7px; }
+    .cv .it:first-of-type { margin-top: 0; }
+    .cv .ih { display: flex; justify-content: space-between; gap: 12px; break-after: avoid; }
+    .cv .ih .r { white-space: nowrap; font-size: 10pt; }
+    .cv .sb { font-style: italic; break-after: avoid; }
+    .cv.t-klasik .hd { text-align: center; }
+    .cv.t-klasik .hd .hx { text-align: center; }
+    .cv.t-klasik h2 { border-bottom: 1.5px solid var(--ac); padding-bottom: 2px; color: #111; }
+    .cv.t-modern h1 { color: var(--ac); }
+    .cv.t-modern h2 { color: var(--ac); }
+    .cv.t-modern .hd { border-bottom: 3px solid var(--ac); padding-bottom: 8px; }
+    #printarea { display: none; }
+    @media print {
+      @page { size: A4; margin: 0; }
+      html, body { background: #fff !important; }
+      body > *:not(#printarea) { display: none !important; }
+      #printarea { display: block !important; }
+      .cv { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @media (max-width: 900px) {
+      .cvgrid { grid-template-columns: 1fr; }
+      .vtabs { display: flex; }
+      .cvgrid[data-view="form"] .pvcol, .cvgrid[data-view="prev"] .fcol { display: none; }
+      .pvcol { position: static; }
+      .g2 { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- Responsif ---------- */
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .page-head { padding: 36px 0 16px; }
+      .panel { padding: 18px; box-shadow: 5px 5px 0 var(--ink); margin-right: 5px; }
+      .sup { padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .go, .tab { transition: none; }
+    }
+</style>
+<link rel="stylesheet" href="header.css">
+</head>
+<body>
+
+  <script src="header.js"></script>
+
+  <section class="page-head">
+    <div class="wrap narrow">
+      <h1>Pembuat CV ATS-Friendly</h1>
+      <p class="lead">Isi data, lihat CV-mu langsung berubah, lalu unduh sebagai PDF. Format satu kolom dengan teks asli, supaya mudah dibaca sistem seleksi otomatis (ATS) di perusahaan.</p>
+      <b>Gratis, Tanpa watermark, Tanpa daftar</b>
+    </div>
+  </section>
+
+  <main class="wrap wide tools">
+
+<div class="vtabs"><button type="button" id="tF" class="on">Isi data</button><button type="button" id="tP">Pratinjau</button></div>
+<div class="cvgrid" id="grid" data-view="form">
+
+<section class="panel on fcol" id="p-cv">
+  <h2>Isi data CV</h2>
+  <p class="desc">Isi kolom di bawah, pratinjau CV langsung berubah. Datamu tersimpan di browser ini saja, jadi bisa dilanjutkan nanti.</p>
+  <div class="qchips"><button type="button" id="sample">Isi contoh</button><button type="button" id="reset">Kosongkan semua</button></div>
+
+  <div class="fs">
+    <h3>Tampilan</h3>
+    <div class="g2">
+      <label class="fld"><span>Model</span><select data-k="tpl"><option value="klasik">Klasik (garis di judul)</option><option value="modern">Modern (judul berwarna)</option></select></label>
+      <label class="fld"><span>Bahasa judul bagian</span><select data-k="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
+      <label class="fld"><span>Huruf</span><select data-k="font"><option value="arial">Arial (aman untuk ATS)</option><option value="calibri">Calibri</option><option value="times">Times New Roman</option></select></label>
+      <div class="fld"><span>Warna aksen</span><div class="col5"><input type="color" data-k="accent" aria-label="Warna aksen"></div></div>
+    </div>
+  </div>
+
+  <div class="fs">
+    <h3>Data diri</h3>
+    <div class="g2">
+      <label class="fld full"><span>Nama lengkap</span><input data-k="name" autocomplete="name" placeholder="Rina Putri Lestari"></label>
+      <label class="fld full"><span>Jabatan yang dilamar / headline</span><input data-k="title" placeholder="Staff Administrasi"></label>
+      <label class="fld"><span>Email</span><input data-k="email" type="email" placeholder="nama@email.com"></label>
+      <label class="fld"><span>No. telepon / WhatsApp</span><input data-k="phone" type="tel" placeholder="0812 3456 7890"></label>
+      <label class="fld"><span>Kota</span><input data-k="city" placeholder="Pontianak, Kalimantan Barat"></label>
+      <label class="fld"><span>LinkedIn / portofolio (opsional)</span><input data-k="link" placeholder="linkedin.com/in/nama"></label>
+    </div>
+    <label class="fld" style="margin-top:10px"><span>Foto (opsional; tanpa foto lebih aman untuk ATS)</span><input type="file" id="photo" accept="image/*"></label>
+    <label class="chk" style="display:flex;gap:8px;margin-top:8px;font-size:14px;align-items:center"><input type="checkbox" id="showPhoto"> Tampilkan foto di CV</label>
+  </div>
+
+  <div class="fs">
+    <h3>Ringkasan profesional</h3>
+    <div class="sh">2 sampai 4 kalimat: siapa kamu, pengalaman utama, dan nilai yang kamu bawa.</div>
+    <label class="fld"><textarea data-k="summary" rows="4" placeholder="Lulusan S1 Manajemen dengan 3 tahun pengalaman administrasi dan pengelolaan arsip …"></textarea></label>
+  </div>
+
+  <div class="fs">
+    <h3>Pengalaman kerja</h3>
+    <div class="sh">Mulai dari yang terbaru. Satu poin per baris, mulai dengan kata kerja, dan sertakan angka bila ada.</div>
+    <div id="expL"></div><button type="button" class="addb" data-add="exp">+ Tambah pengalaman</button>
+  </div>
+
+  <div class="fs">
+    <h3>Pendidikan</h3>
+    <div id="eduL"></div><button type="button" class="addb" data-add="edu">+ Tambah pendidikan</button>
+  </div>
+
+  <div class="fs">
+    <h3>Keahlian</h3>
+    <div class="sh">Pisahkan dengan koma. Tulis nama keahlian seperti di lowongan (contoh: Microsoft Excel, Akuntansi, Customer Service).</div>
+    <label class="fld"><textarea data-k="skills" rows="3" placeholder="Microsoft Excel, Microsoft Word, Administrasi Perkantoran, Komunikasi"></textarea></label>
+  </div>
+
+  <div class="fs">
+    <h3>Sertifikasi &amp; pelatihan (opsional)</h3>
+    <div class="sh">Satu per baris.</div>
+    <label class="fld"><textarea data-k="certs" rows="3" placeholder="Brevet Pajak A &amp; B, 2023"></textarea></label>
+  </div>
+
+  <div class="fs">
+    <h3>Informasi tambahan (opsional)</h3>
+    <div class="sh">Bahasa, organisasi, penghargaan. Satu per baris.</div>
+    <label class="fld"><textarea data-k="extra" rows="3" placeholder="Bahasa: Indonesia (native), Inggris (aktif)"></textarea></label>
+  </div>
+</section>
+
+<div class="pvcol">
+  <div class="pvbox"><div class="pvhold" id="hold"><div class="sheet" id="sheet"></div></div></div>
+  <div class="btnrow"><button class="go" id="dl" type="button">⬇ Unduh PDF</button></div>
+  <div class="status" id="s-cv">Di jendela cetak pilih <b>Simpan sebagai PDF</b> (tujuan/printer). Teks di PDF bisa dibaca sistem ATS.</div>
+  <ul class="tips" id="tips"></ul>
+</div>
+
+</div>
+
+<div class="sup" id="sup">
+  <img src="qris.png" alt="QRIS untuk dukungan" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+  <div class="ph">Letakkan file qris.png di folder yang sama</div>
+  <div class="tx">
+    <h3>CV-mu sudah jadi? Traktir kopi yuk ☕</h3>
+  </div>
+</div>
+
+<p class="priv"><b>Privasi:</b> data CV hanya diproses dan disimpan di browser-mu, tidak dikirim ke server mana pun.</p>
+  </main>
+<div id="printarea"></div>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; <span id="yr">2026</span> Borneo Tech Studio. Hak cipta dilindungi.</span>
+      <span>Pontianak, Kalimantan Barat</span>
+    </div>
+  </footer>
+
+<script>
+const $=s=>document.querySelector(s);
+document.getElementById('yr').textContent=new Date().getFullYear();
+const FONTS={arial:"Arial, Helvetica, sans-serif",calibri:"Calibri, 'Segoe UI', Arial, sans-serif",times:"'Times New Roman', Times, serif"};
+const LB={
+  id:{summary:'Ringkasan Profesional',exp:'Pengalaman Kerja',edu:'Pendidikan',skills:'Keahlian',certs:'Sertifikasi & Pelatihan',extra:'Informasi Tambahan',now:'Sekarang'},
+  en:{summary:'Professional Summary',exp:'Work Experience',edu:'Education',skills:'Skills',certs:'Certifications & Training',extra:'Additional Information',now:'Present'}
+};
+const newExp=()=>({role:'',company:'',loc:'',start:'',end:'',bul:''});
+const newEdu=()=>({school:'',degree:'',start:'',end:'',note:''});
+const DEF=()=>({tpl:'klasik',lang:'id',font:'arial',accent:'#1d4ed8',photo:'',showPhoto:false,name:'',title:'',email:'',phone:'',city:'',link:'',summary:'',exp:[newExp()],edu:[newEdu()],skills:'',certs:'',extra:''});
+let D=DEF();
+try{const s=JSON.parse(localStorage.getItem('cv_data')||'null');if(s)D=Object.assign(DEF(),s);}catch(e){}
+if(!D.exp.length)D.exp=[newExp()];if(!D.edu.length)D.edu=[newEdu()];
+const save=()=>{try{localStorage.setItem('cv_data',JSON.stringify(D));}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+
+/* ---------- form ---------- */
+function fieldHTML(list,i,f,label,ph,type){
+  const v=D[list][i][f];
+  if(type==='ta')return '<label class="fld full"><span>'+label+'</span><textarea rows="4" data-l="'+list+'" data-i="'+i+'" data-f="'+f+'" placeholder="'+esc(ph)+'">'+esc(v)+'</textarea></label>';
+  return '<label class="fld"><span>'+label+'</span><input data-l="'+list+'" data-i="'+i+'" data-f="'+f+'" value="'+esc(v)+'" placeholder="'+esc(ph)+'"></label>';
+}
+function entryHead(list,i,n){
+  return '<div class="eh"><span>#'+(i+1)+'</span><span class="eb"><button type="button" data-mv="-1" data-l2="'+list+'" data-i2="'+i+'" title="Naik" '+(i===0?'disabled':'')+'>↑</button> <button type="button" data-mv="1" data-l2="'+list+'" data-i2="'+i+'" title="Turun" '+(i===n-1?'disabled':'')+'>↓</button> <button type="button" data-rm="1" data-l2="'+list+'" data-i2="'+i+'" title="Hapus">✕</button></span></div>';
+}
+function renderLists(){
+  $('#expL').innerHTML=D.exp.map((x,i)=>'<div class="entry">'+entryHead('exp',i,D.exp.length)+'<div class="g2">'+
+    fieldHTML('exp',i,'role','Jabatan','Staff Administrasi')+fieldHTML('exp',i,'company','Perusahaan','PT Maju Jaya')+
+    fieldHTML('exp',i,'loc','Lokasi','Pontianak')+'<div></div>'+
+    fieldHTML('exp',i,'start','Mulai','Jan 2022')+fieldHTML('exp',i,'end','Selesai (kosong/Sekarang bila masih)','Sekarang')+
+    fieldHTML('exp',i,'bul','Uraian tugas &amp; pencapaian (satu poin per baris)','Mengelola arsip 500+ dokumen per bulan\nMemangkas waktu pembuatan laporan dari 3 hari jadi 1 hari','ta')+
+    '</div></div>').join('');
+  $('#eduL').innerHTML=D.edu.map((x,i)=>'<div class="entry">'+entryHead('edu',i,D.edu.length)+'<div class="g2">'+
+    fieldHTML('edu',i,'school','Institusi','Universitas Tanjungpura')+fieldHTML('edu',i,'degree','Gelar / jurusan','S1 Manajemen')+
+    fieldHTML('edu',i,'start','Mulai','2017')+fieldHTML('edu',i,'end','Lulus','2021')+
+    fieldHTML('edu',i,'note','Keterangan (IPK, prestasi)','IPK 3,60 / 4,00','ta')+
+    '</div></div>').join('');
+}
+function fillStatic(){
+  document.querySelectorAll('[data-k]').forEach(el=>{el.value=D[el.dataset.k];});
+  $('#showPhoto').checked=!!D.showPhoto;
+}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset&&t.dataset.k){D[t.dataset.k]=t.value;}
+  else if(t.dataset&&t.dataset.l){D[t.dataset.l][+t.dataset.i][t.dataset.f]=t.value;}
+  else return;
+  save();render();
+});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k){D[e.target.dataset.k]=e.target.value;save();render();}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add){D[b.dataset.add].push(b.dataset.add==='exp'?newExp():newEdu());renderLists();save();render();}
+  else if(b.dataset.rm){const a=D[b.dataset.l2];a.splice(+b.dataset.i2,1);if(!a.length)a.push(b.dataset.l2==='exp'?newExp():newEdu());renderLists();save();render();}
+  else if(b.dataset.mv){const a=D[b.dataset.l2],i=+b.dataset.i2,j=i+ +b.dataset.mv;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];renderLists();save();render();}
+});
+$('#showPhoto').addEventListener('change',e=>{D.showPhoto=e.target.checked;save();render();});
+$('#photo').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
+    const s=Math.min(1,400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+    c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    D.photo=c.toDataURL('image/jpeg',.85);D.showPhoto=true;$('#showPhoto').checked=true;save();render();
+  }catch(err){$('#s-cv').textContent='Foto tidak bisa dibaca. Pakai JPG atau PNG.';}
+});
+$('#sample').addEventListener('click',()=>{
+  D=Object.assign(DEF(),{name:'Rina Putri Lestari',title:'Staff Administrasi',email:'rina.putri@email.com',phone:'0812 3456 7890',city:'Pontianak, Kalimantan Barat',link:'linkedin.com/in/rinaputri',
+    summary:'Lulusan S1 Manajemen dengan 3 tahun pengalaman di bidang administrasi dan pengelolaan arsip. Terbiasa menyusun laporan bulanan, mengelola data dengan Microsoft Excel, dan berkoordinasi dengan banyak divisi. Mencari peran Staff Administrasi di perusahaan yang menghargai ketelitian dan kerja sama tim.',
+    exp:[{role:'Staff Administrasi',company:'PT Maju Jaya Sentosa',loc:'Pontianak',start:'Jan 2022',end:'',bul:'Mengelola arsip dan dokumen lebih dari 500 berkas per bulan secara digital dan fisik\nMenyusun laporan bulanan dengan Excel, memangkas waktu pembuatan dari 3 hari menjadi 1 hari\nMengoordinasikan jadwal rapat untuk 5 divisi dan menyiapkan notulen\nMenangani korespondensi dan pengadaan alat tulis kantor dengan penghematan biaya 15%'},
+      {role:'Admin Magang',company:'CV Borneo Mandiri',loc:'Pontianak',start:'Jun 2021',end:'Des 2021',bul:'Menginput data pelanggan ke sistem dengan tingkat akurasi 99%\nMembantu persiapan dokumen tender dan penagihan'}],
+    edu:[{school:'Universitas Tanjungpura',degree:'S1 Manajemen',start:'2017',end:'2021',note:'IPK 3,60 / 4,00. Ketua divisi kegiatan Himpunan Mahasiswa Manajemen.'}],
+    skills:'Microsoft Excel, Microsoft Word, Microsoft PowerPoint, Administrasi Perkantoran, Pengarsipan, Penyusunan Laporan, Komunikasi, Manajemen Waktu',
+    certs:'Brevet Pajak A & B, 2023\nPelatihan Microsoft Excel Lanjutan, 2022',extra:'Bahasa: Indonesia (native), Inggris (aktif)'});
+  fillStatic();renderLists();save();render();
+});
+$('#reset').addEventListener('click',()=>{if(!confirm('Hapus semua isian CV?'))return;D=DEF();fillStatic();renderLists();save();render();});
+
+/* ---------- CV ---------- */
+function sec(title,body){return body?'<h2>'+title+'</h2>'+body:'';}
+function dates(s,e,now){const a=(s||'').trim(),b=(e||'').trim();return a||b?esc(a+(a?' – ':'')+(b||(a?now:''))):'';}
+function cvHTML(){
+  const t=LB[D.lang],c=[D.city,D.phone,D.email,D.link].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ');
+  let h='<div class="cv t-'+D.tpl+'" style="--ac:'+esc(D.accent)+';font-family:'+FONTS[D.font]+'">';
+  h+='<div class="hd">'+(D.photo&&D.showPhoto?'<img class="ph" src="'+D.photo+'" alt="">':'')+'<div class="hx"><h1>'+esc(D.name||'Nama Lengkap')+'</h1>'+(D.title?'<div class="tt">'+esc(D.title)+'</div>':'')+(c?'<div class="ct">'+c+'</div>':'')+'</div></div>';
+  h+=sec(t.summary,D.summary.trim()?'<p>'+esc(D.summary.trim()).replace(/\n/g,'<br>')+'</p>':'');
+  h+=sec(t.exp,D.exp.filter(x=>x.role||x.company||x.bul.trim()).map(x=>{
+    const sub=[x.company,x.loc].filter(Boolean).map(esc).join(', ');
+    return '<div class="it"><div class="ih"><b>'+esc(x.role)+'</b><span class="r">'+dates(x.start,x.end,t.now)+'</span></div>'+(sub?'<div class="sb">'+sub+'</div>':'')+
+      (lines(x.bul).length?'<ul>'+lines(x.bul).map(l=>'<li>'+esc(l.replace(/^[-•*]\s*/,''))+'</li>').join('')+'</ul>':'')+'</div>';}).join(''));
+  h+=sec(t.edu,D.edu.filter(x=>x.school||x.degree).map(x=>
+    '<div class="it"><div class="ih"><b>'+esc(x.school)+'</b><span class="r">'+dates(x.start,x.end,'')+'</span></div>'+(x.degree?'<div class="sb">'+esc(x.degree)+'</div>':'')+(x.note.trim()?'<p>'+esc(x.note.trim()).replace(/\n/g,'<br>')+'</p>':'')+'</div>').join(''));
+  const sk=D.skills.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
+  h+=sec(t.skills,sk.length?'<p>'+sk.map(esc).join(', ')+'</p>':'');
+  h+=sec(t.certs,lines(D.certs).length?'<ul>'+lines(D.certs).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'');
+  h+=sec(t.extra,lines(D.extra).length?'<ul>'+lines(D.extra).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'');
+  return h+'</div>';
+}
+const wrapPg=h=>'<table class="pg"><thead><tr><td></td></tr></thead><tbody><tr><td>'+h+'</td></tr></tbody><tfoot><tr><td></td></tr></tfoot></table>';
+function fit(){
+  const hold=$('#hold'),sh=$('#sheet');if(!hold.clientWidth)return;
+  const sc=Math.min(1,hold.clientWidth/sh.offsetWidth);
+  sh.style.transform='scale('+sc+')';hold.style.height=(sh.offsetHeight*sc)+'px';
+}
+let tipT=0;
+function render(){
+  $('#sheet').innerHTML=wrapPg(cvHTML());fit();
+  clearTimeout(tipT);tipT=setTimeout(tips,200);
+}
+function tips(){
+  const T=[],ok=(g,m)=>T.push([g,m]);
+  ok(!!D.name.trim(),'Nama lengkap diisi');
+  ok(/\S+@\S+\.\S+/.test(D.email),'Email valid (dibaca ATS sebagai kontak)');
+  ok(D.phone.replace(/\D/g,'').length>=8,'Nomor telepon diisi');
+  const sl=D.summary.trim().length;ok(sl>=120&&sl<=600,'Ringkasan 120–600 karakter (sekarang '+sl+')');
+  const ex=D.exp.filter(x=>x.role&&x.company);ok(ex.length>0,'Ada pengalaman dengan jabatan dan perusahaan');
+  const bl=D.exp.reduce((n,x)=>n+lines(x.bul).length,0);ok(bl>=3,'Minimal 3 poin tugas atau pencapaian ('+bl+')');
+  ok(D.exp.some(x=>/\d/.test(x.bul)),'Ada angka pada pencapaian (contoh: 500 berkas, 15%)');
+  ok(D.skills.split(/[,\n]/).filter(s=>s.trim()).length>=5,'Minimal 5 keahlian');
+  ok(D.edu.some(x=>x.school),'Pendidikan diisi');
+  const pages=Math.ceil(($('#sheet').offsetHeight||0)/1123);ok(pages<=2,'Panjang CV '+pages+' halaman (ideal 1–2)');
+  if(D.showPhoto&&D.photo)T.push([false,'Foto tidak terbaca ATS dan sebagian perusahaan tidak memintanya']);
+  $('#tips').innerHTML=T.map(x=>'<li class="'+(x[0]?'':'w')+'">'+esc(x[1])+'</li>').join('');
+}
+window.addEventListener('resize',fit);
+
+/* ---------- unduh ---------- */
+function preparePrint(){$('#printarea').innerHTML=wrapPg(cvHTML());}
+window.addEventListener('beforeprint',preparePrint);
+window.addEventListener('afterprint',()=>{const s=$('#sup');s.classList.add('hl');setTimeout(()=>s.classList.remove('hl'),4000);});
+$('#dl').addEventListener('click',()=>{
+  if(!D.name.trim()){$('#s-cv').textContent='Isi nama lengkap dulu.';$('#s-cv').className='status err';return;}
+  $('#s-cv').className='status';$('#s-cv').innerHTML='Di jendela cetak pilih <b>Simpan sebagai PDF</b> (tujuan/printer). Teks di PDF bisa dibaca sistem ATS.';
+  const old=document.title;document.title='CV - '+D.name.trim();
+  preparePrint();window.print();setTimeout(()=>{document.title=old;},1500);
+});
+
+/* ---------- tab HP ---------- */
+function view(v){$('#grid').dataset.view=v;$('#tF').classList.toggle('on',v==='form');$('#tP').classList.toggle('on',v==='prev');if(v==='prev')setTimeout(fit,0);}
+$('#tF').addEventListener('click',()=>view('form'));$('#tP').addEventListener('click',()=>view('prev'));
+
+fillStatic();renderLists();render();
+</script>
+
+</body>
+</html>
