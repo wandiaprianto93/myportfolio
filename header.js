@@ -18,7 +18,8 @@
       { label: 'Pas Foto (2x3, 3x4, 4x6)',                          href: 'pas-foto' },
       { label: 'Perbaiki Foto Lama',                                href: 'restore-photo' },
       { label: 'Duck Race (Undian Balapan Bebek)',                  href: 'duck-race' },
-      { label: 'Pembuat CV ATS-Friendly',                          href: 'cv-maker' }
+      { label: 'Pembuat CV ATS-Friendly',                          href: 'cv-maker' },
+      { label: 'Pembuat Invoice & Kuitansi',                        href: 'invoice-maker' }
     ] },
     { label: 'Tanya jawab', href: '#faq' }
   ];

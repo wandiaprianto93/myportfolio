@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buat Invoice dan Kuitansi Gratis, Unduh PDF | Borneo Tech Studio</title>
+<meta name="description" content="Buat invoice dan kuitansi gratis: isi data, total dan terbilang rupiah dihitung otomatis, lalu unduh PDF. Tanpa daftar, tanpa watermark, data tidak dikirim ke server.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    :root { --bg: #ffffff; --panel: #eef3fb; --ink: #0a0a0a; --ink-soft: #475569; --line: #dbe3ef; --sun: #2563eb; --sun-soft: #dbe7ff; --river: #1d4ed8; --deep: #0a0a0a; --on-deep: #f5f5f5; --on-deep-soft: #a3a3a3; --radius: 14px; --wrap: 1120px; --err: #b91c1c; --warn: #b45309; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body { background: var(--bg); color: var(--ink); font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Bricolage Grotesque', 'Instrument Sans', sans-serif; line-height: 1.1; letter-spacing: -0.02em; }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    :focus-visible { outline: 3px solid var(--river); outline-offset: 3px; border-radius: 6px; }
+    .wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
+    .narrow { max-width: 820px; }
+
+    /* ---------- Judul halaman ---------- */
+    .page-head { padding: 56px 0 24px; }
+    .page-head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; margin-bottom: 14px; }
+    .page-head .lead { font-size: 18px; color: var(--ink-soft); max-width: 560px; margin-bottom: 22px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chips span { padding: 7px 16px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 600; font-size: 14px; background: #fff; }
+
+    /* ---------- Alat ---------- */
+    .tools { padding-bottom: 72px; }
+    .tabs { display: flex; gap: 10px; overflow-x: auto; padding: 6px 4px 18px 0; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto; border: 2px solid var(--ink); background: #fff; color: var(--ink); padding: 10px 18px; border-radius: 999px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+    .tab:hover { background: var(--panel); }
+    .tab[aria-selected=true] { background: var(--ink); color: #fff; }
+
+    .panel { display: none; background: #fff; border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 8px 8px 0 var(--ink); padding: 26px; margin-right: 8px; }
+    .panel.on { display: block; }
+    .panel h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+    .panel .desc { margin-bottom: 18px; color: var(--ink-soft); font-size: 16px; }
+
+    .drop { border: 2px dashed #b9c6dc; border-radius: var(--radius); padding: 32px 16px; text-align: center; cursor: pointer; color: var(--ink-soft); transition: .15s; }
+    .drop:hover, .drop.over { border-color: var(--sun); background: var(--sun-soft); color: var(--ink); }
+    .drop b { color: var(--ink); }
+    .drop input { display: none; }
+
+    .list { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--panel); }
+    .item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; }
+    .item .sz { color: var(--ink-soft); font-size: 13px; flex: none; }
+    .ib { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 15px; flex: none; }
+    .ib:hover { border-color: var(--ink); }
+
+    .row { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+    .row label { font-weight: 600; font-size: 15px; }
+    .row .hint { color: var(--ink-soft); font-size: 13px; font-weight: 400; }
+    input[type=text], select { width: 100%; padding: 11px 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+    input[type=text]:focus, select:focus { border-color: var(--sun); outline: none; }
+    .radios { display: flex; flex-wrap: wrap; gap: 8px; }
+    .radios label { font-weight: 500; border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; display: flex; gap: 8px; align-items: center; transition: border-color .15s ease; }
+    .radios label:hover { border-color: var(--ink); }
+    .radios label:has(input:checked) { border-color: var(--ink); background: var(--panel); }
+    .radios input { accent-color: var(--sun); }
+    .radios input:checked + span { font-weight: 700; }
+
+    .go { margin-top: 20px; width: 100%; border: 0; border-radius: 999px; background: var(--sun); color: #fff; padding: 15px; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; transition: transform .15s ease, background .15s ease; }
+    .go:disabled { opacity: .45; cursor: not-allowed; }
+    .go:not(:disabled):hover { background: var(--river); transform: translateY(-2px); }
+
+    .status { margin-top: 14px; font-size: 15px; min-height: 1.2em; color: var(--ink-soft); }
+    .status.err { color: var(--err); font-weight: 500; }
+    .status.warn { color: var(--warn); font-weight: 500; }
+    .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 10px; display: none; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--sun); transition: width .2s; }
+
+    .result { display: none; margin-top: 16px; border: 2px solid var(--sun); background: var(--sun-soft); border-radius: var(--radius); padding: 16px 18px; }
+    .result.on { display: block; }
+    .result .t { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 1.2rem; margin-bottom: 2px; }
+    .result .m { color: var(--ink-soft); font-size: 15px; margin-bottom: 12px; }
+    .dlb { display: inline-block; border: 0; border-radius: 999px; background: var(--ink); color: #fff; padding: 11px 24px; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s ease; }
+    .dlb:hover { background: var(--river); }
+
+    /* Dukungan / sawer */
+    .sup { margin-top: 44px; background: var(--deep); color: var(--on-deep); border-radius: var(--radius); padding: 28px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; transition: box-shadow .2s ease; }
+    .sup.hl { box-shadow: 0 0 0 4px var(--sun); }
+    .sup img { width: 160px; height: 160px; object-fit: contain; border-radius: 12px; background: #fff; padding: 6px; }
+    .sup .ph { width: 160px; height: 160px; border: 2px dashed #525252; border-radius: 12px; display: none; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: var(--on-deep-soft); padding: 10px; }
+    .sup .tx { flex: 1; min-width: 220px; }
+    .sup h3 { font-size: 1.5rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .sup p { color: var(--on-deep-soft); font-size: 16px; }
+    .priv { margin-top: 22px; color: var(--ink-soft); font-size: 15px; }
+    .priv b { color: var(--ink); }
+
+    footer { background: #000000; color: var(--on-deep-soft); padding: 28px 0; font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+    /* Invoice maker */
+    main.wide { width: min(1240px, 100% - 40px); }
+    .cvgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .cvgrid .panel { margin-right: 0; box-shadow: 6px 6px 0 var(--ink); }
+    .pvcol { position: sticky; top: 84px; }
+    .pvbox { background: #cbd5e1; border: 2px solid var(--ink); border-radius: var(--radius); padding: 14px; overflow: hidden; }
+    .pvhold { position: relative; width: 100%; }
+    .sheet { width: 210mm; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.25); transform-origin: top left; position: absolute; left: 0; top: 0; }
+    .vtabs { display: none; gap: 8px; margin-bottom: 14px; }
+    .vtabs button { flex: 1; border: 2px solid var(--ink); background: #fff; border-radius: 999px; padding: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+    .vtabs button.on { background: var(--ink); color: #fff; }
+    .fs { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .fs:first-of-type { margin-top: 8px; border-top: 0; padding-top: 0; }
+    .fs h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
+    .fs .sh { color: var(--ink-soft); font-size: 13.5px; margin-bottom: 8px; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .g2 .full { grid-column: 1 / -1; }
+    .fld { display: flex; flex-direction: column; gap: 4px; }
+    .fld > span { font-weight: 600; font-size: 13.5px; }
+    .fld input, .fld textarea, .fld select { font: inherit; font-size: 15px; padding: 9px 11px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); width: 100%; }
+    .fld input:focus, .fld textarea:focus, .fld select:focus { outline: none; border-color: var(--sun); }
+    .fld textarea { resize: vertical; }
+    .entry { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .entry .eh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; font-size: 14px; }
+    .entry .eb button { border: 1px solid var(--line); background: #fff; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; font-size: 14px; }
+    .entry .eb button:hover { border-color: var(--ink); }
+    .addb { margin-top: 10px; border: 2px dashed var(--sun); color: var(--sun); background: #fff; border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+    .addb:hover { background: var(--sun-soft); }
+    .qchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .qchips button { border: 2px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .qchips button:hover { border-color: var(--ink); background: var(--panel); }
+    .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btnrow .go { margin-top: 0; width: auto; flex: 1 1 220px; }
+    .dlb.alt { background: #fff; color: var(--ink); border: 2px solid var(--ink); padding: 9px 22px; }
+    .dlb.alt:hover { background: var(--panel); }
+    .tips { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; }
+    .tips li { padding: 3px 0 3px 24px; position: relative; }
+    .tips li::before { content: '✓'; position: absolute; left: 0; color: #16a34a; font-weight: 700; }
+    .tips li.w::before { content: '!'; color: #d97706; }
+    .col5 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .col5 input[type=color] { width: 44px; height: 36px; padding: 2px; border-radius: 8px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    /* isi dokumen (pratinjau dan cetak) */
+    table.pg { width: 100%; border-collapse: collapse; }
+    table.pg thead td, table.pg tfoot td { height: 12mm; padding: 0; }
+    table.pg tbody td { padding: 0 15mm; vertical-align: top; }
+    .iv { font-size: 10pt; line-height: 1.4; color: #111; }
+    .iv .top { display: flex; justify-content: space-between; gap: 20px; }
+    .iv .brand { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+    .iv .logo { max-height: 18mm; max-width: 38mm; object-fit: contain; flex: none; }
+    .iv .bn { font-size: 14pt; font-weight: 700; line-height: 1.2; }
+    .iv .bi { font-size: 9.5pt; color: #333; white-space: pre-line; word-break: break-word; }
+    .iv .ti { font-size: 24pt; font-weight: 800; color: var(--ac); text-align: right; letter-spacing: .02em; line-height: 1.1; }
+    .iv .meta { text-align: right; font-size: 9.5pt; margin-top: 4px; }
+    .iv .lbl { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .08em; color: #666; font-weight: 700; margin-bottom: 2px; }
+    .iv .bill { margin-top: 16px; white-space: pre-line; }
+    .iv .bill b { font-size: 11pt; }
+    .iv table.it { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .iv table.it th { background: var(--ac); color: #fff; text-align: left; padding: 6px 8px; font-size: 9.5pt; }
+    .iv table.it td { padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
+    .iv table.it tr { break-inside: avoid; }
+    .iv .r { text-align: right; white-space: nowrap; }
+    .iv table.tot { width: 58%; margin-left: auto; border-collapse: collapse; margin-top: 8px; break-inside: avoid; }
+    .iv table.tot td { padding: 4px 8px; }
+    .iv table.tot tr.g td { border-top: 2px solid var(--ac); font-weight: 800; font-size: 11.5pt; padding-top: 6px; }
+    .iv .tb { margin-top: 8px; font-style: italic; font-size: 9.5pt; break-inside: avoid; }
+    .iv .two { display: flex; gap: 24px; margin-top: 16px; break-inside: avoid; }
+    .iv .two > div { flex: 1; white-space: pre-line; font-size: 9.5pt; }
+    .iv .sg { margin-top: 18px; margin-left: auto; width: 62mm; text-align: center; break-inside: avoid; }
+    .iv .sg img { max-height: 20mm; max-width: 55mm; display: block; margin: 0 auto; }
+    .iv .sg .sp { height: 20mm; }
+    .iv .sg .nm { border-top: 1px solid #111; padding-top: 3px; font-weight: 600; }
+    .iv .stamp { display: inline-block; border: 3px solid #16a34a; color: #16a34a; font-weight: 800; font-size: 17pt; padding: 0 14px; transform: rotate(-7deg); margin-top: 8px; letter-spacing: .1em; }
+    .iv .kw { border: 3px double var(--ac); padding: 8mm 9mm; margin-top: 4mm; }
+    .iv .kw .kt { text-align: center; font-size: 20pt; font-weight: 800; letter-spacing: .12em; color: var(--ac); }
+    .iv .kw .kn { text-align: center; font-size: 9.5pt; margin-bottom: 6mm; }
+    .iv .kw .row { display: flex; flex-direction: row; gap: 8px; margin-top: 4mm; align-items: baseline; }
+    .iv .kw .row .k { width: 40mm; flex: none; font-weight: 600; }
+    .iv .kw .row .v { flex: 1; border-bottom: 1px dotted #555; padding-bottom: 1px; min-height: 5mm; white-space: pre-line; }
+    .iv .kw .tb2 { font-style: italic; background: #f3f4f6; padding: 5px 8px; flex: 1; }
+    .iv .kw .bt { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8mm; gap: 10mm; }
+    .iv .kw .amt { border: 2px solid var(--ac); padding: 4px 14px; font-size: 15pt; font-weight: 800; white-space: nowrap; }
+    .iv .kw .ttd { text-align: center; min-width: 55mm; }
+    .iv .kw .mat { width: 22mm; height: 14mm; border: 1px dashed #888; margin: 3mm auto; font-size: 7.5pt; color: #777; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
+    .iv .kw .ttd .sp { height: 14mm; }
+    .iv .kw .ttd img { max-height: 16mm; max-width: 50mm; display: block; margin: 2mm auto; }
+    .iv .kw .ttd .nm { border-top: 1px solid #111; padding-top: 3px; font-weight: 600; }
+    #printarea { display: none; }
+    @media print {
+      @page { size: A4; margin: 0; }
+      html, body { background: #fff !important; }
+      body > *:not(#printarea) { display: none !important; }
+      #printarea { display: block !important; }
+      .iv { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @media (max-width: 900px) {
+      .cvgrid { grid-template-columns: 1fr; }
+      .vtabs { display: flex; }
+      .cvgrid[data-view="form"] .pvcol, .cvgrid[data-view="prev"] .fcol { display: none; }
+      .pvcol { position: static; }
+      .g2 { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- Responsif ---------- */
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .page-head { padding: 36px 0 16px; }
+      .panel { padding: 18px; box-shadow: 5px 5px 0 var(--ink); margin-right: 5px; }
+      .sup { padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .go, .tab { transition: none; }
+    }
+</style>
+<link rel="stylesheet" href="header.css">
+</head>
+<body>
+
+  <script src="header.js"></script>
+
+  <section class="page-head">
+    <div class="wrap narrow">
+      <h1>Pembuat Invoice &amp; Kuitansi</h1>
+      <p class="lead">Isi data, total dan terbilang rupiah dihitung otomatis, lalu unduh sebagai PDF. Cocok untuk freelancer, UMKM, dan toko online.</p>
+      <b>Gratis, Tanpa watermark, Tanpa daftar</b>
+    </div>
+  </section>
+
+  <main class="wrap wide tools">
+
+<div class="vtabs"><button type="button" id="tF" class="on">Isi data</button><button type="button" id="tP">Pratinjau</button></div>
+<div class="cvgrid" id="grid" data-view="form">
+
+<section class="panel on fcol" id="p-iv">
+  <h2>Isi data dokumen</h2>
+  <p class="desc">Pilih jenis dokumen, isi kolomnya, dan pratinjau langsung berubah. Datamu tersimpan di browser ini saja.</p>
+  <div class="radios" id="modes">
+    <label><input type="radio" name="mode" value="invoice" checked><span>Invoice (tagihan)</span></label>
+    <label><input type="radio" name="mode" value="kuitansi"><span>Kuitansi</span></label>
+  </div>
+  <div class="qchips"><button type="button" id="sample">Isi contoh</button><button type="button" id="reset">Kosongkan semua</button></div>
+
+  <div class="fs">
+    <h3>Data usaha kamu</h3>
+    <div class="g2">
+      <label class="fld full"><span>Nama usaha / nama kamu</span><input data-k="biz.name" placeholder="Borneo Kreatif"></label>
+      <label class="fld full"><span>Alamat</span><textarea data-k="biz.addr" rows="2" placeholder="Jl. Contoh No. 10, Pontianak"></textarea></label>
+      <label class="fld"><span>Telepon / WhatsApp</span><input data-k="biz.phone" type="tel" placeholder="0812 3456 7890"></label>
+      <label class="fld"><span>Email</span><input data-k="biz.email" type="email" placeholder="halo@usaha.com"></label>
+    </div>
+    <label class="fld" style="margin-top:10px"><span>Logo (opsional)</span><input type="file" id="logo" accept="image/*"></label>
+    <button type="button" class="addb" id="logoRm" style="margin-top:8px" hidden>Hapus logo</button>
+  </div>
+
+  <div class="fs">
+    <h3>Tampilan</h3>
+    <div class="g2">
+      <label class="fld"><span>Huruf</span><select data-k="font"><option value="arial">Arial</option><option value="calibri">Calibri</option><option value="times">Times New Roman</option></select></label>
+      <div class="fld"><span>Warna aksen</span><div class="col5"><input type="color" data-k="accent" aria-label="Warna aksen"></div></div>
+    </div>
+  </div>
+
+  <!-- INVOICE -->
+  <div id="f-invoice">
+    <div class="fs">
+      <h3>Info invoice</h3>
+      <div class="g2">
+        <label class="fld"><span>Nomor invoice</span><input data-k="no" placeholder="INV-001"></label>
+        <label class="fld"><span>Status</span><select data-k="status"><option value="belum">Belum dibayar</option><option value="lunas">Lunas (beri cap LUNAS)</option></select></label>
+        <label class="fld"><span>Tanggal</span><input type="date" data-k="date"></label>
+        <label class="fld"><span>Jatuh tempo (opsional)</span><input type="date" data-k="due"></label>
+      </div>
+    </div>
+    <div class="fs">
+      <h3>Ditagihkan kepada</h3>
+      <div class="g2">
+        <label class="fld full"><span>Nama pelanggan</span><input data-k="client.name" placeholder="PT Maju Jaya"></label>
+        <label class="fld full"><span>Alamat / kontak pelanggan</span><textarea data-k="client.addr" rows="2" placeholder="Jl. Pelanggan No. 5, Pontianak"></textarea></label>
+      </div>
+    </div>
+    <div class="fs">
+      <h3>Barang / jasa</h3>
+      <div id="itemL"></div><button type="button" class="addb" id="addItem">+ Tambah baris</button>
+    </div>
+    <div class="fs">
+      <h3>Diskon, pajak &amp; pembayaran</h3>
+      <div class="g2">
+        <label class="fld"><span>Diskon</span><input data-k="disc" inputmode="decimal" placeholder="0"></label>
+        <label class="fld"><span>Jenis diskon</span><select data-k="dtype"><option value="pct">Persen (%)</option><option value="rp">Rupiah (Rp)</option></select></label>
+        <label class="fld"><span>PPN (%) (kosongkan bila tidak ada)</span><input data-k="ppn" inputmode="decimal" placeholder="11"></label>
+        <label class="fld"><span>Sudah dibayar / DP (Rp)</span><input data-k="paid" data-money="1" inputmode="numeric" placeholder="0"></label>
+      </div>
+    </div>
+    <div class="fs">
+      <h3>Pembayaran &amp; catatan</h3>
+      <div class="g2">
+        <label class="fld full"><span>Info pembayaran</span><textarea data-k="bank" rows="3" placeholder="Transfer BCA 1234567890&#10;a.n. Nama Kamu"></textarea></label>
+        <label class="fld full"><span>Catatan</span><textarea data-k="notes" rows="2" placeholder="Pembayaran paling lambat 7 hari setelah invoice diterima."></textarea></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- KUITANSI -->
+  <div id="f-kuitansi" hidden>
+    <div class="fs">
+      <h3>Isi kuitansi</h3>
+      <div class="g2">
+        <label class="fld"><span>Nomor kuitansi</span><input data-k="kw.no" placeholder="KW-001"></label>
+        <label class="fld"><span>Tanggal</span><input type="date" data-k="kw.date"></label>
+        <label class="fld full"><span>Telah terima dari</span><input data-k="kw.from" placeholder="Budi Santoso"></label>
+        <label class="fld full"><span>Jumlah uang (Rp)</span><input data-k="kw.amount" data-money="1" inputmode="numeric" placeholder="1.250.000"></label>
+        <label class="fld full"><span>Untuk pembayaran</span><textarea data-k="kw.purpose" rows="2" placeholder="Pembayaran jasa pembuatan website"></textarea></label>
+        <label class="fld"><span>Tempat</span><input data-k="kw.place" placeholder="Pontianak"></label>
+        <label class="fld"><span>Nama penerima (yang tanda tangan)</span><input data-k="kw.taker" placeholder="Nama kamu"></label>
+      </div>
+      <button type="button" class="addb" id="useTotal">Pakai total dari invoice</button>
+      <label class="chk" style="display:flex;gap:8px;margin-top:10px;font-size:14px;align-items:center"><input type="checkbox" id="meterai"> Beri kotak tempel meterai (untuk nominal di atas Rp5.000.000)</label>
+    </div>
+  </div>
+
+  <div class="fs">
+    <h3>Tanda tangan (opsional)</h3>
+    <div class="g2">
+      <label class="fld"><span>Nama di bawah tanda tangan</span><input data-k="signName" placeholder="Nama kamu"></label>
+      <label class="fld"><span>Gambar tanda tangan (PNG/JPG)</span><input type="file" id="sign" accept="image/*"></label>
+    </div>
+    <button type="button" class="addb" id="signRm" style="margin-top:8px" hidden>Hapus tanda tangan</button>
+  </div>
+</section>
+
+<div class="pvcol">
+  <div class="pvbox"><div class="pvhold" id="hold"><div class="sheet" id="sheet"></div></div></div>
+  <div class="btnrow"><button class="go" id="dl" type="button">⬇ Unduh PDF</button></div>
+  <div class="status" id="s-iv">Di jendela cetak pilih <b>Simpan sebagai PDF</b> (tujuan/printer).</div>
+  <div class="status" id="sum" style="margin-top:6px"></div>
+</div>
+
+</div>
+
+<div class="sup" id="sup">
+  <img src="qris.png" alt="QRIS untuk dukungan" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+  <div class="ph">Letakkan file qris.png di folder yang sama</div>
+  <div class="tx">
+    <h3>Terbantu? Traktir kopi yuk ☕</h3>
+  </div>
+</div>
+
+<p class="priv"><b>Privasi:</b> data invoice hanya diproses dan disimpan di browser-mu, tidak dikirim ke server mana pun.</p>
+  </main>
+<div id="printarea"></div>
+<div id="printarea"></div>
+
+  <footer>
+    <div class="wrap">
+      <span>&copy; <span id="yr">2026</span> Borneo Tech Studio. Hak cipta dilindungi.</span>
+      <span>Pontianak, Kalimantan Barat</span>
+    </div>
+  </footer>
+
+<script>
+const $=s=>document.querySelector(s);
+document.getElementById('yr').textContent=new Date().getFullYear();
+const FONTS={arial:"Arial, Helvetica, sans-serif",calibri:"Calibri, 'Segoe UI', Arial, sans-serif",times:"'Times New Roman', Times, serif"};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const newItem=()=>({d:'',q:'1',p:''});
+const DEF=()=>({mode:'invoice',font:'arial',accent:'#1d4ed8',logo:'',sign:'',signName:'',meterai:false,
+  biz:{name:'',addr:'',phone:'',email:''},no:'INV-001',status:'belum',date:today(),due:'',client:{name:'',addr:''},
+  items:[newItem()],disc:'',dtype:'pct',ppn:'',paid:'',bank:'',notes:'',
+  kw:{no:'KW-001',date:today(),from:'',amount:'',purpose:'',place:'',taker:''}});
+let D=DEF();
+try{const s=JSON.parse(localStorage.getItem('iv_data')||'null');if(s){const d=DEF();D=Object.assign(d,s);D.biz=Object.assign(d.biz,s.biz);D.client=Object.assign(d.client,s.client);D.kw=Object.assign(d.kw,s.kw);}}catch(e){}
+if(!D.items.length)D.items=[newItem()];
+const save=()=>{try{localStorage.setItem('iv_data',JSON.stringify(D));}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- angka ---------- */
+const money=s=>{s=String(s||'').trim();if(!s)return 0;const n=parseFloat(s.replace(/\./g,'').replace(',','.'));return isFinite(n)?n:0;};
+const qty=s=>{const n=parseFloat(String(s||'').replace(',','.'));return isFinite(n)?n:0;};
+const pct=s=>{const n=parseFloat(String(s||'').replace(',','.'));return isFinite(n)?n:0;};
+const rp=n=>'Rp '+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const tgl=s=>{if(!s)return '';const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m?(+m[3])+' '+BLN[+m[2]-1]+' '+m[1]:s;};
+const SAT=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+function tb(n){
+  if(n<12)return SAT[n];
+  if(n<20)return tb(n-10)+' belas';
+  if(n<100)return tb(Math.floor(n/10))+' puluh'+(n%10?' '+tb(n%10):'');
+  if(n<200)return 'seratus'+(n>100?' '+tb(n-100):'');
+  if(n<1000)return tb(Math.floor(n/100))+' ratus'+(n%100?' '+tb(n%100):'');
+  if(n<2000)return 'seribu'+(n>1000?' '+tb(n-1000):'');
+  const U=[[1e12,'triliun'],[1e9,'miliar'],[1e6,'juta'],[1e3,'ribu']];
+  for(const [v,nm] of U)if(n>=v)return tb(Math.floor(n/v))+' '+nm+(n%v?' '+tb(n%v):'');
+}
+function terbilang(n){
+  n=Math.floor(Math.abs(n));if(n===0)return 'Nol rupiah';
+  if(n>=1e15)return '';
+  const s=tb(n)+' rupiah';return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function calc(){
+  const sub=D.items.reduce((a,x)=>a+qty(x.q)*money(x.p),0);
+  let disc=D.dtype==='pct'?sub*pct(D.disc)/100:money(D.disc);
+  disc=Math.min(Math.max(disc,0),sub);
+  const after=sub-disc,tax=after*pct(D.ppn)/100,total=Math.round(after+tax),paid=money(D.paid);
+  return {sub,disc,tax,total,paid,due:Math.max(0,total-paid)};
+}
+
+/* ---------- form ---------- */
+function get(path){return path.split('.').reduce((o,k)=>o[k],D);}
+function set(path,v){const p=path.split('.'),l=p.pop();p.reduce((o,k)=>o[k],D)[l]=v;}
+function fillStatic(){
+  document.querySelectorAll('[data-k]').forEach(el=>{const v=get(el.dataset.k);el.value=v;});
+  document.querySelector('input[name=mode][value='+D.mode+']').checked=true;
+  $('#meterai').checked=!!D.meterai;showMode();assetBtns();
+}
+function showMode(){$('#f-invoice').hidden=D.mode!=='invoice';$('#f-kuitansi').hidden=D.mode!=='kuitansi';}
+function assetBtns(){$('#logoRm').hidden=!D.logo;$('#signRm').hidden=!D.sign;}
+function renderItems(){
+  $('#itemL').innerHTML=D.items.map((x,i)=>'<div class="entry"><div class="eh"><span>#'+(i+1)+'</span><span class="eb"><button type="button" data-mv="-1" data-i2="'+i+'"'+(i===0?' disabled':'')+'>↑</button> <button type="button" data-mv="1" data-i2="'+i+'"'+(i===D.items.length-1?' disabled':'')+'>↓</button> <button type="button" data-rm="1" data-i2="'+i+'">✕</button></span></div><div class="g2">'+
+    '<label class="fld full"><span>Deskripsi</span><input data-l="1" data-i="'+i+'" data-f="d" value="'+esc(x.d)+'" placeholder="Jasa pembuatan website"></label>'+
+    '<label class="fld"><span>Jumlah</span><input data-l="1" data-i="'+i+'" data-f="q" inputmode="decimal" value="'+esc(x.q)+'" placeholder="1"></label>'+
+    '<label class="fld"><span>Harga satuan (Rp)</span><input data-l="1" data-i="'+i+'" data-f="p" data-money="1" inputmode="numeric" value="'+esc(x.p)+'" placeholder="1.500.000"></label>'+
+    '</div></div>').join('');
+}
+document.addEventListener('input',e=>{
+  const t=e.target,ds=t.dataset;if(!ds)return;
+  if(ds.k){set(ds.k,t.value);}
+  else if(ds.l){D.items[+ds.i][ds.f]=t.value;}
+  else return;
+  save();render();
+});
+document.addEventListener('change',e=>{
+  const t=e.target,ds=t.dataset;if(!ds)return;
+  if(ds.money){const n=money(t.value);if(t.value.trim()){t.value=Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+    if(ds.k)set(ds.k,t.value);else if(ds.l)D.items[+ds.i][ds.f]=t.value;save();render();}
+  else if(ds.k){set(ds.k,t.value);save();render();}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='addItem'){D.items.push(newItem());renderItems();save();render();}
+  else if(b.dataset.rm){D.items.splice(+b.dataset.i2,1);if(!D.items.length)D.items.push(newItem());renderItems();save();render();}
+  else if(b.dataset.mv){const a=D.items,i=+b.dataset.i2,j=i+ +b.dataset.mv;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];renderItems();save();render();}
+});
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{D.mode=r.value;showMode();save();render();}));
+$('#meterai').addEventListener('change',e=>{D.meterai=e.target.checked;save();render();});
+$('#useTotal').addEventListener('click',()=>{const t=calc().total;D.kw.amount=t.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  if(!D.kw.from)D.kw.from=D.client.name;if(!D.kw.taker)D.kw.taker=D.signName||D.biz.name;fillStatic();save();render();});
+async function readImg(file,max,type){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  const s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  const x=c.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);}
+  x.drawImage(bmp,0,0,c.width,c.height);return c.toDataURL(type,.9);
+}
+$('#logo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{D.logo=await readImg(f,400,'image/png');save();assetBtns();render();}catch(x){$('#s-iv').textContent='Gambar tidak bisa dibaca.';}});
+$('#sign').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{D.sign=await readImg(f,500,'image/png');save();assetBtns();render();}catch(x){$('#s-iv').textContent='Gambar tidak bisa dibaca.';}});
+$('#logoRm').addEventListener('click',()=>{D.logo='';$('#logo').value='';save();assetBtns();render();});
+$('#signRm').addEventListener('click',()=>{D.sign='';$('#sign').value='';save();assetBtns();render();});
+$('#sample').addEventListener('click',()=>{
+  const d=DEF();
+  Object.assign(d,{biz:{name:'Borneo Kreatif',addr:'Jl. Contoh No. 10, Pontianak\nKalimantan Barat',phone:'0812 3456 7890',email:'halo@borneokreatif.com'},
+    no:'INV-2026-014',client:{name:'PT Maju Jaya Sentosa',addr:'Jl. Pelanggan No. 5, Pontianak'},
+    items:[{d:'Desain logo dan identitas merek',q:'1',p:'1.500.000'},{d:'Pembuatan website company profile (5 halaman)',q:'1',p:'3.500.000'},{d:'Biaya hosting dan domain 1 tahun',q:'1',p:'450.000'}],
+    disc:'5',dtype:'pct',ppn:'11',paid:'2.000.000',bank:'Transfer BCA 1234567890\na.n. Borneo Kreatif',notes:'Pembayaran paling lambat 7 hari setelah invoice diterima. Terima kasih atas kepercayaannya.',signName:'Rina Putri',
+    kw:{no:'KW-2026-007',date:today(),from:'PT Maju Jaya Sentosa',amount:'2.000.000',purpose:'Pembayaran DP pembuatan website company profile',place:'Pontianak',taker:'Rina Putri'}});
+  D=d;fillStatic();renderItems();save();render();
+});
+$('#reset').addEventListener('click',()=>{if(!confirm('Hapus semua isian?'))return;D=DEF();fillStatic();renderItems();save();render();});
+
+/* ---------- dokumen ---------- */
+function brandHTML(){
+  const b=D.biz;
+  return '<div class="brand">'+(D.logo?'<img class="logo" src="'+D.logo+'" alt="">':'')+'<div><div class="bn">'+esc(b.name||'Nama Usaha')+'</div><div class="bi">'+esc([b.addr,[b.phone,b.email].filter(Boolean).join(' | ')].filter(Boolean).join('\n'))+'</div></div></div>';
+}
+function signHTML(place){
+  if(!D.signName&&!D.sign)return '';
+  return '<div class="sg">'+(place?'<div>'+esc(place)+'</div>':'')+(D.sign?'<img src="'+D.sign+'" alt="">':'<div class="sp"></div>')+'<div class="nm">'+esc(D.signName||' ')+'</div></div>';
+}
+function invoiceHTML(){
+  const c=calc();
+  const rows=D.items.filter(x=>x.d||x.p).map(x=>'<tr><td>'+esc(x.d)+'</td><td class="r">'+esc(x.q)+'</td><td class="r">'+rp(money(x.p))+'</td><td class="r">'+rp(qty(x.q)*money(x.p))+'</td></tr>').join('');
+  let tot='<tr><td>Subtotal</td><td class="r">'+rp(c.sub)+'</td></tr>';
+  if(c.disc>0)tot+='<tr><td>Diskon'+(D.dtype==='pct'?' ('+esc(D.disc)+'%)':'')+'</td><td class="r">- '+rp(c.disc)+'</td></tr>';
+  if(pct(D.ppn)>0)tot+='<tr><td>PPN ('+esc(D.ppn)+'%)</td><td class="r">'+rp(c.tax)+'</td></tr>';
+  tot+='<tr class="g"><td>Total</td><td class="r">'+rp(c.total)+'</td></tr>';
+  if(c.paid>0){tot+='<tr><td>Sudah dibayar</td><td class="r">- '+rp(c.paid)+'</td></tr><tr class="g"><td>Sisa tagihan</td><td class="r">'+rp(c.due)+'</td></tr>';}
+  const meta=[D.no?'No: <b>'+esc(D.no)+'</b>':'',D.date?'Tanggal: '+tgl(D.date):'',D.due?'Jatuh tempo: '+tgl(D.due):''].filter(Boolean).join('<br>');
+  const tbl=terbilang(c.paid>0?c.due:c.total);
+  return '<div class="iv" style="--ac:'+esc(D.accent)+';font-family:'+FONTS[D.font]+'">'+
+    '<div class="top">'+brandHTML()+'<div><div class="ti">INVOICE</div><div class="meta">'+meta+'</div>'+(D.status==='lunas'?'<div style="text-align:right"><span class="stamp">LUNAS</span></div>':'')+'</div></div>'+
+    '<div class="bill"><div class="lbl">Ditagihkan kepada</div><b>'+esc(D.client.name||'Nama Pelanggan')+'</b>'+(D.client.addr?'\n'+esc(D.client.addr):'')+'</div>'+
+    '<table class="it"><thead><tr><th>Deskripsi</th><th class="r">Jml</th><th class="r">Harga</th><th class="r">Jumlah</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="color:#888">Belum ada item</td></tr>')+'</tbody></table>'+
+    '<table class="tot"><tbody>'+tot+'</tbody></table>'+
+    (tbl?'<div class="tb">Terbilang: '+esc(tbl)+'</div>':'')+
+    ((D.bank||D.notes)?'<div class="two">'+(D.bank?'<div><div class="lbl">Pembayaran</div>'+esc(D.bank)+'</div>':'')+(D.notes?'<div><div class="lbl">Catatan</div>'+esc(D.notes)+'</div>':'')+'</div>':'')+
+    signHTML('')+'</div>';
+}
+function kuitansiHTML(){
+  const k=D.kw,amt=money(k.amount),tbl=terbilang(amt);
+  const place=[k.place,tgl(k.date)].filter(Boolean).join(', ');
+  return '<div class="iv" style="--ac:'+esc(D.accent)+';font-family:'+FONTS[D.font]+'">'+
+    '<div class="top">'+brandHTML()+'<div></div></div>'+
+    '<div class="kw"><div class="kt">KUITANSI</div><div class="kn">'+(k.no?'No: '+esc(k.no):'&nbsp;')+'</div>'+
+    '<div class="row"><div class="k">Telah terima dari</div><div class="v">'+esc(k.from)+'</div></div>'+
+    '<div class="row"><div class="k">Uang sejumlah</div><div class="tb2">'+esc(tbl||'-')+'</div></div>'+
+    '<div class="row"><div class="k">Untuk pembayaran</div><div class="v">'+esc(k.purpose)+'</div></div>'+
+    '<div class="bt"><div class="amt">'+rp(amt)+',-</div><div class="ttd"><div>'+esc(place)+'</div>'+(D.meterai?'<div class="mat">Meterai<br>Rp10.000</div>':'')+(D.sign?'<img src="'+D.sign+'" alt="">':'<div class="sp"></div>')+'<div class="nm">'+esc(k.taker||D.signName||' ')+'</div></div></div></div></div>';
+}
+const wrapPg=h=>'<table class="pg"><thead><tr><td></td></tr></thead><tbody><tr><td>'+h+'</td></tr></tbody><tfoot><tr><td></td></tr></tfoot></table>';
+const docHTML=()=>D.mode==='kuitansi'?kuitansiHTML():invoiceHTML();
+function fit(){
+  const hold=$('#hold'),sh=$('#sheet');if(!hold.clientWidth)return;
+  const sc=Math.min(1,hold.clientWidth/sh.offsetWidth);
+  sh.style.transform='scale('+sc+')';hold.style.height=(sh.offsetHeight*sc)+'px';
+}
+function render(){
+  $('#sheet').innerHTML=wrapPg(docHTML());fit();
+  if(D.mode==='invoice'){const c=calc();$('#sum').innerHTML='Total: <b>'+rp(c.total)+'</b>'+(c.paid>0?' · Sisa: <b>'+rp(c.due)+'</b>':'');}
+  else $('#sum').innerHTML='Nominal: <b>'+rp(money(D.kw.amount))+'</b>';
+}
+window.addEventListener('resize',fit);
+
+/* ---------- unduh ---------- */
+function preparePrint(){$('#printarea').innerHTML=wrapPg(docHTML());}
+window.addEventListener('beforeprint',preparePrint);
+window.addEventListener('afterprint',()=>{const s=$('#sup');s.classList.add('hl');setTimeout(()=>s.classList.remove('hl'),4000);});
+$('#dl').addEventListener('click',()=>{
+  const old=document.title,nm=D.mode==='kuitansi'?D.kw.no:D.no;
+  document.title=(D.mode==='kuitansi'?'Kuitansi':'Invoice')+(nm?' '+nm:'');
+  preparePrint();window.print();setTimeout(()=>{document.title=old;},1500);
+});
+
+function view(v){$('#grid').dataset.view=v;$('#tF').classList.toggle('on',v==='form');$('#tP').classList.toggle('on',v==='prev');if(v==='prev')setTimeout(fit,0);}
+$('#tF').addEventListener('click',()=>view('form'));$('#tP').addEventListener('click',()=>view('prev'));
+
+fillStatic();renderItems();render();
+</script>
+
+</body>
+</html>
