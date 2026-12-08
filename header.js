@@ -19,7 +19,8 @@
       // { label: 'Perbaiki Foto Lama',                                href: 'restore-photo' },
       { label: 'Pembuat CV ATS-Friendly',                          href: 'cv-maker' },
       { label: 'Pembuat Invoice & Kuitansi',                        href: 'invoice-maker' },
-       { label: 'Duck Race (Undian Balapan Bebek)',                  href: 'duck-race' }
+      { label: 'Pembuat QR Code',                                   href: 'qr-maker' },
+      { label: 'Duck Race (Undian Balapan Bebek)',                  href: 'duck-race' }
     ] },
     { label: 'Tanya jawab', href: '#faq' }
   ];
